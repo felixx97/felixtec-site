@@ -1,7 +1,7 @@
 DirectorySlash Off
 RewriteEngine On
 
-# Se existir uma casca HTML com SEO/Open Graph dedicado (ex.: /natal -> natal.html, /floripa-cultural -> floripa-cultural.html)
+# Se existir uma casca HTML com SEO/Open Graph dedicado (ex.: /natal -> natal.html, /automacoes -> automacoes.html)
 RewriteCond %{DOCUMENT_ROOT}/$1.html -f
 RewriteRule ^([^/]+)/?$ $1.html [L]
 
@@ -9,5 +9,5 @@ RewriteRule ^([^/]+)/?$ $1.html [L]
 RewriteCond %{REQUEST_FILENAME} -f
 RewriteRule ^ - [L]
 
-# Fallback SPA para React Router (/servicos, /politicas, /floripa-cultural/evento/..., etc.)
+# Fallback SPA para React Router (/servicos, /politicas, etc.)
 RewriteRule ^ index.html [L]

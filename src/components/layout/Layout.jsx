@@ -11,17 +11,11 @@ import Navbar from './Navbar';
 export default function Layout() {
   const location = useLocation();
   const isNatalLanding = location.pathname === '/natal';
-  const isFloripaCultural = location.pathname.startsWith('/floripa-cultural');
-  const hideAgencyChrome = isNatalLanding || isFloripaCultural;
 
   useEffect(() => {
     document.body.classList.toggle('theme-natal', isNatalLanding);
-    document.body.classList.toggle('theme-floripa', isFloripaCultural);
-    return () => {
-      document.body.classList.remove('theme-natal');
-      document.body.classList.remove('theme-floripa');
-    };
-  }, [isNatalLanding, isFloripaCultural]);
+    return () => document.body.classList.remove('theme-natal');
+  }, [isNatalLanding]);
 
   useEffect(() => {
     if (location.hash) {
@@ -64,17 +58,17 @@ export default function Layout() {
 
   return (
     <>
-      {!hideAgencyChrome && <AmbientGlow />}
-      {!hideAgencyChrome && <CodeParticlesCanvas />}
+      {!isNatalLanding && <AmbientGlow />}
+      {!isNatalLanding && <CodeParticlesCanvas />}
 
       <div id="app">
-        {!hideAgencyChrome && <Navbar />}
+        {!isNatalLanding && <Navbar />}
         <Outlet />
-        {!hideAgencyChrome && <Footer />}
+        {!isNatalLanding && <Footer />}
       </div>
 
-      {!isFloripaCultural && <WhatsAppWidget />}
-      {!isFloripaCultural && <CookieBanner />}
+      <WhatsAppWidget />
+      <CookieBanner />
     </>
   );
 }

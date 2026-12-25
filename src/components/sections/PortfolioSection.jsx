@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePerformance } from '../../context/PerformanceContext';
 import { PORTFOLIO_CASES } from '../../data/cases';
 import { useInView } from '../../hooks/useInView';
+import CaseStudyModal from '../modals/CaseStudyModal';
 
-const AUTOPLAY_DELAY = 3500;
+const AUTOPLAY_DELAY = 3800;
 
 function getItemsPerView() {
   if (typeof window === 'undefined') return 3;
@@ -21,7 +22,9 @@ export default function PortfolioSection() {
   const [itemsPerView, setItemsPerView] = useState(getItemsPerView);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [hovered, setHovered] = useState(false);
+  const [activeCaseStudy, setActiveCaseStudy] = useState(null);
 
+  const featuredCase = PORTFOLIO_CASES.find((item) => item.id === 'pedequat');
   const totalCards = PORTFOLIO_CASES.length;
   const maxIndex = Math.max(0, totalCards - itemsPerView);
 
@@ -58,16 +61,16 @@ export default function PortfolioSection() {
     syncTransform();
   }, [syncTransform, itemsPerView]);
 
-  // Autoplay only when section is visible, not hovered, and motion is allowed
+  // Autoplay only when section is visible, not hovered, modal closed, and motion allowed
   useEffect(() => {
-    if (!inView || hovered || reducedMotion || maxIndex === 0) return;
+    if (!inView || hovered || activeCaseStudy || reducedMotion || maxIndex === 0) return;
 
     const id = setInterval(() => {
       setCurrentIndex((prev) => (prev >= maxIndex ? 0 : prev + 1));
     }, AUTOPLAY_DELAY);
 
     return () => clearInterval(id);
-  }, [inView, hovered, reducedMotion, maxIndex]);
+  }, [inView, hovered, activeCaseStudy, reducedMotion, maxIndex]);
 
   const handlePrev = () => {
     setCurrentIndex((prev) => (prev <= 0 ? maxIndex : prev - 1));
@@ -81,13 +84,81 @@ export default function PortfolioSection() {
     <section className="portfolio-section" id="portfolio" ref={sectionRef}>
       <div className="section-container">
         <div className="section-header">
-          <span className="section-tag">Cases de Sucesso</span>
+          <span className="section-tag">Cases de Sucesso &amp; Produto Autoral</span>
           <h2 className="section-title">Nossos Projetos &amp; Portfólio</h2>
           <p className="section-subtitle">
-            Uma seleção de sites institucionais, landing pages de alta conversão e plataformas digitais desenvolvidas
-            com performance e design premium.
+            De sistemas mobile-first nascidos em pesquisa acadêmica a sites institucionais e plataformas de alta
+            conversão — engenharia completa do UX à produção.
           </p>
         </div>
+
+        {/* Featured Product / TCC Spotlight Card for Recruiters & Clients */}
+        {featuredCase?.caseStudy && (
+          <div className="featured-case-card glass-panel">
+            <div className="featured-case-visual">
+              <span className="featured-case-pill">Produto Próprio • TCC UFSC 2026</span>
+              <img
+                src={featuredCase.image}
+                alt={featuredCase.name}
+                loading="lazy"
+                decoding="async"
+                className="featured-case-img"
+              />
+            </div>
+
+            <div className="featured-case-content">
+              <span className="featured-case-kicker">APP DELIVERY MOBILE-FIRST • COMUNIDADES ATÉ 50K HAB.</span>
+              <h3 className="featured-case-title">PedeQuat — Marketplace Comunitário</h3>
+              <p className="featured-case-desc">
+                Sistema web <strong>mobile-first</strong> desenvolvido a partir do meu TCC em Ciência da Informação na
+                UFSC para digitalizar mercadinhos, padarias e comércios de vizinhança em municípios de pequeno porte —
+                substituindo pedidos caóticos no WhatsApp por catálogo aberto, checkout em 1 tela (Pix, cartão e troco)
+                e painel do lojista no celular.
+              </p>
+
+              <div className="featured-case-kpis">
+                <div className="featured-kpi">
+                  <strong>51</strong>
+                  <span>Usuários na pesquisa</span>
+                </div>
+                <div className="featured-kpi">
+                  <strong>9 RF + 3 RNF</strong>
+                  <span>Requisitos modelados</span>
+                </div>
+                <div className="featured-kpi">
+                  <strong>Mobile-First</strong>
+                  <span>Sem download / leve</span>
+                </div>
+              </div>
+
+              <div className="featured-case-tags">
+                <span>UX Research</span>
+                <span>Arquitetura da Informação</span>
+                <span>Figma</span>
+                <span>Web App Responsivo</span>
+                <span>Painel Lojista + EAN</span>
+              </div>
+
+              <div className="featured-case-actions">
+                <a
+                  href={featuredCase.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary featured-case-btn"
+                >
+                  Acessar pedequat.com.br &rarr;
+                </a>
+                <button
+                  type="button"
+                  className="btn-secondary featured-case-btn"
+                  onClick={() => setActiveCaseStudy(featuredCase)}
+                >
+                  Ver Estudo de Caso (TCC)
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         <div
           className="portfolio-carousel-wrapper"
@@ -152,14 +223,25 @@ export default function PortfolioSection() {
                     <h3>{project.name}</h3>
                     <span className="project-category">{project.category}</span>
                     <p>{project.description}</p>
-                    <a
-                      href={project.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="project-showcase-link"
-                    >
-                      Acessar Projeto &rarr;
-                    </a>
+                    <div className="project-card-actions">
+                      <a
+                        href={project.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="project-showcase-link"
+                      >
+                        {project.ctaLabel || 'Acessar Projeto'} &rarr;
+                      </a>
+                      {project.caseStudy && (
+                        <button
+                          type="button"
+                          className="project-case-btn"
+                          onClick={() => setActiveCaseStudy(project)}
+                        >
+                          Estudo de Caso
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               ))}
@@ -190,6 +272,8 @@ export default function PortfolioSection() {
           </button>
         </div>
       </div>
+
+      <CaseStudyModal project={activeCaseStudy} onClose={() => setActiveCaseStudy(null)} />
     </section>
   );
 }

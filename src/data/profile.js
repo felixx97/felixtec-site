@@ -5,6 +5,15 @@ export const PROFILE_DATA = {
   photoAlt: 'Desenvolvedor Félix - Ciência da Informação UFSC',
   experiences: [
     {
+      id: 'pedequat-tcc',
+      title: 'Criador do PedeQuat & TCC UFSC (2026) — Marketplace Comunitário Mobile-First',
+      descriptionParts: [
+        'Pesquisa de campo, arquitetura da informação, prototipagem no Figma e desenvolvimento do app web ',
+        { strong: 'pedequat.com.br' },
+        ', voltado ao varejo de vizinhança em municípios de pequeno porte (até 50 mil habitantes).',
+      ],
+    },
+    {
       id: 'ufsc-ic',
       title: 'Iniciação Científica & Automação — Bolsista UFSC',
       descriptionParts: [

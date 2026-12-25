@@ -197,7 +197,7 @@ export default function OfferModal({ isOpen, onClose }) {
                   <span className="project-category">{project.category}</span>
                   <p>{project.description}</p>
                   <a href={project.url} target="_blank" rel="noopener noreferrer" className="project-showcase-link">
-                    Acessar Projeto &rarr;
+                    {project.ctaLabel || 'Acessar Projeto'} &rarr;
                   </a>
                 </div>
               </div>
